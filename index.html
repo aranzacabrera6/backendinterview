@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>Backend Interview Trainer</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d2e;--panel2:#18263a;--text:#edf3fb;--muted:#a9b8cb;--line:#2a3a50;--accent:#78a9ff;--green:#43c58b;--amber:#f2bd62;--red:#ff7f86}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0b1220,#101b2c 60%,#0b1220);color:var(--text);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+header{max-width:1100px;margin:auto;padding:34px 22px 18px}h1{font-size:clamp(1.8rem,4vw,2.7rem);line-height:1.1;margin:0 0 10px}header p{color:var(--muted);margin:0;max-width:720px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}.tab{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:10px 15px;border-radius:10px;cursor:pointer;font-weight:650}.tab.active{background:var(--accent);border-color:var(--accent);color:#071326}
+main{max-width:1100px;margin:auto;padding:12px 22px 55px}.view{display:none}.view.active{display:block}.layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px}.card{background:rgba(18,29,46,.94);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 12px 35px #0002}.eyebrow{font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;color:var(--accent);font-weight:750}.meta{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.chip{font-size:.78rem;color:#c7d7ec;background:var(--panel2);border:1px solid var(--line);padding:4px 9px;border-radius:99px}
+h2{font-size:1.25rem;margin:5px 0 15px}h3{margin:0 0 10px;font-size:1rem}.question{font-size:clamp(1.3rem,3vw,1.8rem);line-height:1.3;margin:18px 0 22px}.answer{border-top:1px solid var(--line);padding-top:18px;margin-top:18px;color:#dce7f5}.answer h3{color:var(--green)}.answer ul{padding-left:22px}.answer li{margin:6px 0}.hint{color:var(--muted);font-size:.92rem}
+button{font:inherit}.primary,.secondary,.good,.review,.danger{border:0;border-radius:10px;padding:11px 15px;cursor:pointer;font-weight:700}.primary{background:var(--accent);color:#081426}.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text)}.good{background:#164a3a;color:#a8f3d0}.review{background:#55401d;color:#ffe0a2}.danger{background:#512a34;color:#ffc1c5}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}.actions button:disabled{opacity:.45;cursor:not-allowed}
+.side-stat{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);color:var(--muted)}.side-stat strong{color:var(--text)}.progress{height:7px;background:#26364b;border-radius:9px;overflow:hidden;margin:12px 0}.progress span{display:block;height:100%;background:var(--accent);width:0}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}select,input{background:var(--panel);color:var(--text);border:1px solid var(--line);padding:10px;border-radius:9px;font:inherit}.list{display:grid;gap:10px}.item{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}.item p{margin:5px 0;color:var(--muted)}.item-top{display:flex;justify-content:space-between;gap:10px;align-items:start}.item button{padding:7px 10px;font-size:.85rem}.exercise-list{counter-reset:ex;display:grid;gap:9px}.exercise{counter-increment:ex;display:flex;gap:13px;align-items:start;background:var(--panel);border:1px solid var(--line);padding:14px;border-radius:11px}.exercise:before{content:counter(ex,decimal-leading-zero);color:var(--accent);font-weight:800;font-variant-numeric:tabular-nums}.exercise p{margin:0}.empty{color:var(--muted);padding:20px;text-align:center;border:1px dashed var(--line);border-radius:12px}
+footer{max-width:1100px;margin:auto;padding:0 22px 30px;color:var(--muted);font-size:.82rem}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.card{padding:18px}header{padding-top:26px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">Preparación de entrevistas · Java / Backend</div>
+  <h1>Backend Interview Trainer</h1>
+  <p>Practica respuestas breves, claras y defendibles en una entrevista técnica. Revela la respuesta, evalúate y guarda lo que quieras repasar.</p>
+  <nav aria-label="Secciones">
+    <button class="tab active" data-tab="practice">Preguntas</button>
+    <button class="tab" data-tab="review">Mi repaso <span id="review-count">(0)</span></button>
+    <button class="tab" data-tab="exercises">Ejercicios en directo</button>
+  </nav>
+</header>
+<main>
+<section id="practice" class="view active">
+ <div class="layout">
+  <article class="card">
+   <div class="eyebrow" id="category">Spring</div>
+   <div class="meta"><span class="chip" id="level">Intermedio</span><span class="chip" id="counter">Pregunta 1</span></div>
+   <div class="question" id="question"></div>
+   <p class="hint" id="prompt-hint">Intenta responder en voz alta en 30–60 segundos antes de revelar la respuesta.</p>
+   <div id="answer" class="answer" hidden></div>
+   <div class="actions">
+    <button class="primary" id="reveal">Mostrar respuesta</button>
+    <button class="good" id="correct" disabled>✓ La sabía</button>
+    <button class="review" id="study" disabled>↻ Seguir estudiando</button>
+    <button class="secondary" id="next" hidden>Siguiente pregunta →</button>
+   </div>
+  </article>
+  <aside class="card">
+   <h3>Tu sesión</h3>
+   <div class="side-stat"><span>Preguntas totales</span><strong id="total">0</strong></div>
+   <div class="side-stat"><span>Vistas en esta sesión</span><strong id="seen">0</strong></div>
+   <div class="side-stat"><span>Dominadas</span><strong id="mastered">0</strong></div>
+   <div class="side-stat"><span>Para repasar</span><strong id="pending">0</strong></div>
+   <div class="progress"><span id="progress"></span></div>
+   <p class="hint">Las preguntas guardadas se conservan en este navegador. Puedes consultarlas aunque cierres la página.</p>
+   <button class="secondary" id="shuffle" style="width:100%;margin-top:8px">Mezclar preguntas</button>
+   <button class="secondary" id="reset-session" style="width:100%;margin-top:8px">Reiniciar sesión</button>
+  </aside>
+ </div>
+</section>
+<section id="review" class="view">
+ <div class="card">
+  <div class="eyebrow">Aprendizaje activo</div><h2>Preguntas para repasar</h2>
+  <p class="hint">Aquí aparecen las preguntas que marques como “Seguir estudiando”. Puedes volver a practicar una o quitarla de la lista.</p>
+  <div id="review-list" class="list"></div>
+ </div>
+</section>
+<section id="exercises" class="view">
+ <div class="card">
+  <div class="eyebrow">Prueba práctica · compartir pantalla</div><h2>Ejercicios típicos de entrevista</h2>
+  <p class="hint">Solo enunciados, para resolver en un editor o pizarra compartida. No incluye soluciones.</p>
+  <div id="exercise-list" class="exercise-list"></div>
+ </div>
+</section>
+</main>
+<footer>Contenido orientativo para entrevistas backend Java. Las respuestas son una base: adapta ejemplos y decisiones a tu experiencia real.</footer>
+<script>
+const questions = [
+{c:"Spring",l:"Básico",q:"¿Qué es un Bean en Spring?",a:"Un Bean es un objeto cuya creación, configuración y ciclo de vida gestiona el contenedor de Spring. Normalmente lo registro con anotaciones como @Component, @Service o @Repository, o mediante un método @Bean en una clase @Configuration. Así delego dependencias al contenedor y facilito el desacoplamiento y las pruebas."},
+{c:"Spring",l:"Básico",q:"¿Qué diferencia hay entre @Component, @Service y @Repository?",a:"Las tres registran beans detectados por component scanning. @Component es genérica; @Service expresa que la clase contiene lógica de negocio; @Repository representa acceso a datos y además participa en la traducción de excepciones de persistencia a la jerarquía de Spring. La especialización mejora la intención y algunas capacidades del framework."},
+{c:"Spring",l:"Básico",q:"¿Qué es la inyección de dependencias y por qué usarías inyección por constructor?",a:"Es un patrón en el que una clase recibe sus colaboradores desde fuera en lugar de crearlos directamente. Prefiero constructor porque hace explícitas las dependencias, permite campos final, facilita tests y evita objetos parcialmente inicializados. También ayuda a detectar ciclos de dependencias."},
+{c:"Spring",l:"Intermedio",q:"¿Qué diferencia hay entre @Controller y @RestController?",a:"@RestController combina @Controller y @ResponseBody: los métodos devuelven directamente el cuerpo de la respuesta, normalmente JSON. @Controller se usa habitualmente en MVC con vistas, aunque también puede exponer respuestas con @ResponseBody."},
+{c:"Spring",l:"Intermedio",q:"¿Qué es el scope de un Bean? ¿Cuál es el scope por defecto?",a:"El scope define cuántas instancias crea y mantiene Spring. El habitual por defecto es singleton: una instancia por contenedor y definición de bean. También existen prototype y scopes web como request y session. Singleton no significa que la clase sea automáticamente thread-safe."},
+{c:"Spring",l:"Intermedio",q:"¿Cómo funciona @Transactional?",a:"Spring suele aplicar transacciones mediante proxies AOP. Al entrar en un método interceptado abre o se une a una transacción, y confirma o revierte según las reglas configuradas. Por defecto, RuntimeException y Error provocan rollback; las excepciones checked no necesariamente. Hay que tener cuidado con la autoinvocación, porque una llamada interna puede no pasar por el proxy."},
+{c:"Spring",l:"Intermedio",q:"¿Qué es la propagación de transacciones?",a:"Define cómo se comporta un método transaccional cuando ya existe una transacción. REQUIRED se une a la actual o crea una; REQUIRES_NEW suspende la actual y crea otra; SUPPORTS participa si existe. Elijo la propagación según la atomicidad que necesita el caso de uso, no por defecto sin analizarlo."},
+{c:"Spring",l:"Intermedio",q:"¿Qué diferencia hay entre Filter, Interceptor y AOP?",a:"Un Filter pertenece al nivel Servlet y puede actuar antes de que la petición llegue a Spring MVC. Un HandlerInterceptor trabaja dentro de Spring MVC, alrededor del procesamiento del handler. AOP intercepta ejecuciones de métodos/objetos mediante proxies y sirve para preocupaciones transversales como métricas o autorización a nivel de servicio."},
+{c:"Spring",l:"Avanzado",q:"¿Cómo gestionarías excepciones en una API REST?",a:"Centralizaría el mapeo con @RestControllerAdvice y métodos @ExceptionHandler. Devolvería códigos HTTP coherentes y un contrato de error estable —por ejemplo, tipo, mensaje, timestamp y correlation ID— sin filtrar stack traces ni detalles internos. Validaría entradas y distinguiría errores de negocio, validación y fallos inesperados."},
+{c:"Spring",l:"Intermedio",q:"¿Qué aporta Spring Boot frente a Spring Framework?",a:"Spring Boot reduce configuración repetitiva mediante auto-configuración basada en el classpath y las propiedades, starters, servidor embebido y convenciones. No sustituye a Spring: facilita arrancar y operar aplicaciones Spring con menos configuración manual."},
+{c:"Spring",l:"Avanzado",q:"¿Qué es la auto-configuración de Spring Boot?",a:"Son configuraciones que Boot aplica condicionalmente según clases disponibles, beans existentes y propiedades. Las condiciones permiten que la configuración retroceda si ya he definido mi propio bean. Para diagnosticarla revisaría el condition evaluation report y las condiciones de la auto-configuración."},
+{c:"Spring",l:"Intermedio",q:"¿Cómo validarías el body de una petición?",a:"Usaría Bean Validation con anotaciones como @NotNull, @NotBlank, @Size o @Email en un DTO, y @Valid en el parámetro del controller. Después mapearía los errores de validación a una respuesta 400 consistente. Las reglas de negocio más complejas las validaría en la capa de aplicación o dominio."},
+{c:"Spring",l:"Avanzado",q:"¿Qué problemas puede tener @Transactional en métodos private o por self-invocation?",a:"En el modo habitual basado en proxies, Spring intercepta llamadas que atraviesan el proxy. Una llamada de un método a otro dentro de la misma instancia no lo atraviesa, y los métodos private no suelen poder ser interceptados por el proxy. Separaría responsabilidades en otro bean o revisaría el mecanismo de weaving si fuese necesario."},
+{c:"SQL / PostgreSQL",l:"Básico",q:"¿Qué diferencia hay entre INNER JOIN y LEFT JOIN?",a:"INNER JOIN devuelve solo filas con coincidencia en ambas tablas. LEFT JOIN conserva todas las filas de la tabla izquierda y añade los datos coincidentes de la derecha; si no hay coincidencia, las columnas derechas son NULL. Elegiría uno u otro según si necesito conservar registros sin relación."},
+{c:"SQL / PostgreSQL",l:"Básico",q:"¿Qué es una clave primaria y qué es una clave foránea?",a:"La primary key identifica de forma única cada fila y no admite NULL. La foreign key establece una relación y obliga a que el valor referenciado exista —salvo que permita NULL—, protegiendo la integridad referencial. Las restricciones se deben diseñar junto con las reglas del dominio."},
+{c:"SQL / PostgreSQL",l:"Básico",q:"¿Qué es un índice y qué coste tiene?",a:"Un índice es una estructura auxiliar que permite localizar filas con menos lecturas, por ejemplo mediante B-tree. Acelera determinadas consultas, filtros y joins, pero consume almacenamiento y añade coste a INSERT, UPDATE y DELETE. Lo crearía a partir de consultas reales y comprobaría el plan con EXPLAIN ANALYZE."},
+{c:"SQL / PostgreSQL",l:"Intermedio",q:"¿Qué es la normalización? ¿Cuándo desnormalizarías?",a:"La normalización organiza los datos para reducir duplicidad y anomalías de inserción, actualización y borrado. Desnormalizaría de forma deliberada cuando una carga de lectura lo justifique y tenga métricas, aceptando el coste de mantener datos redundantes y su consistencia."},
+{c:"SQL / PostgreSQL",l:"Intermedio",q:"Explica ACID.",a:"Atomicidad: la transacción se completa o no se aplica. Consistencia: respeta las restricciones e invariantes. Aislamiento: las transacciones concurrentes no observan estados intermedios incompatibles según el nivel elegido. Durabilidad: lo confirmado persiste ante fallos dentro de las garantías del sistema."},
+{c:"SQL / PostgreSQL",l:"Intermedio",q:"¿Qué niveles de aislamiento conoces?",a:"READ COMMITTED, REPEATABLE READ y SERIALIZABLE son niveles habituales en PostgreSQL, además de READ UNCOMMITTED que se comporta como READ COMMITTED. A mayor aislamiento, menos anomalías de concurrencia, pero puede haber más bloqueos o abortos por serialización. Elegiría según las invariantes y manejaría reintentos cuando proceda."},
+{c:"SQL / PostgreSQL",l:"Intermedio",q:"¿Qué diferencia hay entre DELETE, TRUNCATE y DROP?",a:"DELETE elimina filas y admite WHERE; TRUNCATE vacía una tabla de forma más directa y tiene semántica transaccional propia en PostgreSQL; DROP elimina el objeto tabla. No son intercambiables: consideraría claves foráneas, triggers, permisos y si necesito conservar la estructura."},
+{c:"SQL / PostgreSQL",l:"Intermedio",q:"¿Cómo investigarías una query lenta en PostgreSQL?",a:"Primero reproduciría con datos y parámetros representativos. Revisaría EXPLAIN (ANALYZE, BUFFERS), filas estimadas frente a reales, scans, joins, sorts y lecturas. Comprobaría estadísticas, índices, cardinalidad, locks y volumen. Después cambiaría una cosa cada vez y mediría el impacto."},
+{c:"SQL / PostgreSQL",l:"Avanzado",q:"¿Qué es un deadlock y cómo lo evitarías?",a:"Un deadlock ocurre cuando transacciones esperan recursos bloqueados entre sí formando un ciclo. PostgreSQL detecta el ciclo y aborta una transacción. Reduciría el riesgo accediendo a recursos en un orden consistente, manteniendo transacciones cortas e indexando bien; la aplicación debe poder reintentar ciertos fallos."},
+{c:"SQL / PostgreSQL",l:"Avanzado",q:"¿Qué diferencia hay entre OFFSET pagination y keyset pagination?",a:"OFFSET/LIMIT es sencilla, pero puede degradarse en páginas profundas y sufrir saltos si los datos cambian. Keyset usa el último valor ordenado como cursor, suele escalar mejor y ofrece navegación estable si el orden es determinista. Para grandes volúmenes o feeds elegiría keyset."},
+{c:"SQL / PostgreSQL",l:"Intermedio",q:"¿Qué es una CTE y cuándo usarías una window function?",a:"Una CTE, definida con WITH, permite estructurar una consulta en pasos legibles y también expresar consultas recursivas. Una window function calcula sobre un conjunto relacionado de filas sin colapsarlas, por ejemplo ROW_NUMBER, RANK o SUM OVER para rankings y acumulados."},
+{c:"SQL / PostgreSQL",l:"Avanzado",q:"¿Qué es MVCC en PostgreSQL?",a:"Multi-Version Concurrency Control mantiene versiones de filas para que las lecturas puedan trabajar con una instantánea coherente sin bloquear normalmente a los escritores. VACUUM ayuda a limpiar versiones muertas y mantener el espacio y la visibilidad bajo control."},
+{c:"MongoDB",l:"Básico",q:"¿Cuándo elegirías MongoDB frente a PostgreSQL?",a:"Elegiría MongoDB cuando el modelo encaje con documentos, el esquema necesite evolucionar con flexibilidad y las consultas trabajen de forma natural sobre agregados/documentos. Elegiría PostgreSQL cuando las relaciones, joins, restricciones e integridad transaccional relacional sean centrales. No lo decidiría solo porque sea NoSQL."},
+{c:"MongoDB",l:"Básico",q:"¿Qué es un documento y una colección en MongoDB?",a:"Un documento es una estructura BSON de campos y valores, similar a un objeto JSON; una colección agrupa documentos. La flexibilidad de esquema no significa ausencia de diseño: definiría validaciones, patrones de acceso e índices."},
+{c:"MongoDB",l:"Intermedio",q:"¿Qué diferencia hay entre embedding y referencing?",a:"Embedding guarda datos relacionados dentro del mismo documento y resulta útil cuando se leen juntos y su tamaño/actualización están controlados. Referencing guarda identificadores y separa entidades que crecen de forma independiente o se comparten. La decisión parte de patrones de lectura, escritura y límites de tamaño."},
+{c:"MongoDB",l:"Intermedio",q:"¿Qué es el Aggregation Pipeline?",a:"Es un flujo de etapas que transforma documentos, como $match, $project, $group, $sort y $lookup. Permite filtrar, agrupar y combinar datos en el servidor. Intentaría filtrar pronto, proyectar solo los campos necesarios y revisar el explain para optimizar."},
+{c:"MongoDB",l:"Intermedio",q:"¿Qué índices ofrece MongoDB y qué revisarías?",a:"Dispone, entre otros, de índices single-field, compound, multikey, text, geospatial y TTL. Revisaría que el orden de un índice compuesto corresponda a filtros y ordenaciones frecuentes, su selectividad y el coste de escritura. Usaría explain para validar si se aprovecha."},
+{c:"MongoDB",l:"Avanzado",q:"¿MongoDB soporta transacciones?",a:"Sí. Soporta atomicidad a nivel de documento y transacciones multidocumento en despliegues compatibles, como replica sets y sharded clusters. Las transacciones tienen un coste, por lo que modelaría documentos para mantener operaciones relacionadas dentro de un documento cuando tenga sentido."},
+{c:"MongoDB",l:"Intermedio",q:"¿Qué significa que MongoDB tenga esquema flexible?",a:"Que documentos de una colección pueden tener estructuras distintas, pero conviene mantener un contrato de datos. Aplicaría validación de esquema, versionado cuando evoluciona el modelo y migraciones controladas para evitar que cada documento requiera lógica especial."},
+{c:"RabbitMQ",l:"Básico",q:"¿Qué es RabbitMQ y para qué lo usarías?",a:"RabbitMQ es un broker de mensajería que desacopla productores y consumidores. Lo usaría para procesar tareas asíncronas, distribuir trabajo y absorber picos de carga, evitando que el productor tenga que esperar al procesamiento final."},
+{c:"RabbitMQ",l:"Intermedio",q:"Explica exchange, queue y binding.",a:"El productor publica un mensaje en un exchange. El exchange lo enruta a una o varias colas según su tipo y las reglas de binding/routing key. Los consumidores leen de las colas. El productor normalmente no necesita conocer qué servicio consumirá el mensaje."},
+{c:"RabbitMQ",l:"Intermedio",q:"¿Qué tipos de exchange conoces?",a:"Direct enruta por coincidencia exacta de routing key; topic permite patrones con comodines; fanout copia a todas las colas vinculadas; headers enruta usando cabeceras. Escogería según el patrón de distribución requerido."},
+{c:"RabbitMQ",l:"Intermedio",q:"¿Qué diferencia hay entre ack, nack y requeue?",a:"El consumidor confirma con ack que ha procesado el mensaje. Con nack/reject puede indicar que no lo procesa y decidir si se reencola o se descarta/enruta a una dead-letter exchange. Evitaría reintentos infinitos y definiría política de errores y DLQ."},
+{c:"RabbitMQ",l:"Avanzado",q:"¿Cómo conseguirías un procesamiento fiable?",a:"Usaría colas y mensajes durables/persistentes cuando corresponda, publisher confirms, acknowledgements manuales y una estrategia de reintentos con dead-letter queue. Aun así diseñaría consumidores idempotentes: pueden producirse entregas duplicadas y no asumiría exactly-once extremo a extremo."},
+{c:"RabbitMQ",l:"Intermedio",q:"¿Qué es una dead-letter queue?",a:"Es una cola a la que se enrutan mensajes que han sido rechazados sin requeue, han expirado o superado ciertos límites, según la configuración. Permite inspeccionar fallos y reprocesar de forma controlada, con alertas y políticas de retención."},
+{c:"Kafka",l:"Básico",q:"¿Qué es Apache Kafka?",a:"Kafka es una plataforma distribuida de eventos basada en un log particionado y replicado. Los productores escriben eventos en topics y los consumidores los leen por offset. Es útil para streaming, integración entre servicios y alto volumen de eventos."},
+{c:"Kafka",l:"Básico",q:"¿Qué son un topic, una partición y un offset?",a:"Un topic es una categoría lógica de eventos, dividida en particiones para paralelismo y escalabilidad. Cada partición es un log ordenado y cada registro tiene un offset que identifica su posición. El orden está garantizado dentro de una partición, no globalmente entre todas."},
+{c:"Kafka",l:"Intermedio",q:"¿Qué es un consumer group?",a:"Es un conjunto de consumidores que cooperan para leer un topic. Dentro de un grupo, cada partición se asigna a un consumidor a la vez, permitiendo paralelismo. Si hay más consumidores que particiones, algunos quedarán inactivos."},
+{c:"Kafka",l:"Intermedio",q:"¿Qué ocurre cuando un consumidor confirma un offset?",a:"El offset confirmado indica hasta dónde el grupo considera procesados los registros. Si confirmo antes de procesar puedo perder trabajo ante un fallo; si confirmo después puede haber duplicados. Normalmente diseño el procesamiento para tolerar reentregas y coordino el commit con el efecto de negocio."},
+{c:"Kafka",l:"Intermedio",q:"¿Qué diferencia hay entre RabbitMQ y Kafka?",a:"RabbitMQ suele encajar en colas de tareas y routing flexible con acknowledgements y borrado tras consumo según configuración. Kafka encaja en logs de eventos retenidos, replay por offset y alto throughput con particiones. La elección depende de si necesito distribución de tareas o un historial de eventos consumible por varios grupos."},
+{c:"Kafka",l:"Avanzado",q:"¿Qué significa at-least-once y cómo gestionas duplicados?",a:"At-least-once garantiza que el mensaje se procesa una o más veces, por lo que puede haber duplicados. Haría operaciones idempotentes, usaría una clave de idempotencia o una tabla de mensajes procesados y definiría límites transaccionales claros. No prometería exactly-once sin explicar su alcance."},
+{c:"Kafka",l:"Avanzado",q:"¿Qué es la idempotencia del productor y qué aporta Kafka transactions?",a:"La idempotencia del productor evita duplicados causados por reintentos del productor dentro de las garantías de Kafka. Las transacciones permiten escribir de forma atómica en varios partitions/topics y coordinar con offsets en flujos compatibles. No hacen automáticamente idempotentes los efectos en una base de datos externa."},
+{c:"Kafka",l:"Intermedio",q:"¿Cómo elegirías la clave de partición?",a:"Elegiría una clave que mantenga juntos los eventos cuyo orden importa, por ejemplo customerId u orderId, y que distribuya razonablemente la carga. Una clave muy concentrada crea hot partitions. Cambiar el número de particiones puede afectar al mapeo de claves y al orden esperado."},
+{c:"Arquitectura y testing",l:"Intermedio",q:"¿Qué diferencia hay entre una prueba unitaria, integración y end-to-end?",a:"La unitaria valida una unidad aislada y rápida, normalmente con dependencias sustituidas. La de integración comprueba la colaboración real entre componentes, por ejemplo repositorio y base de datos. La end-to-end valida un flujo completo a través de límites del sistema. Buscaría una pirámide equilibrada y tests deterministas."},
+{c:"Arquitectura y testing",l:"Intermedio",q:"¿Qué es SOLID? Explica un principio.",a:"SOLID reúne cinco principios de diseño orientado a objetos. Por ejemplo, Single Responsibility propone que una clase tenga un único motivo principal para cambiar. Ayuda a mantener cohesión y reducir acoplamiento, aunque no significa crear una clase por cada método."},
+{c:"Arquitectura y testing",l:"Intermedio",q:"¿Qué es la arquitectura hexagonal?",a:"Separa el dominio y los casos de uso de detalles externos mediante puertos y adaptadores. El núcleo define interfaces que los adaptadores implementan para bases de datos, APIs o mensajería. Facilita sustituir infraestructura y probar reglas de negocio sin depender de ella."},
+{c:"Arquitectura y testing",l:"Avanzado",q:"¿Qué es el patrón Outbox y qué problema resuelve?",a:"Resuelve el problema de guardar cambios en base de datos y publicar un evento sin una transacción distribuida. En la misma transacción guardo el estado y un registro outbox; un proceso posterior publica ese registro. Debo contemplar publicación repetida, idempotencia y limpieza de la outbox."},
+{c:"Arquitectura y testing",l:"Intermedio",q:"¿Qué diferencia hay entre PUT y PATCH?",a:"PUT suele representar la sustitución completa del recurso y es idempotente por semántica HTTP. PATCH aplica una modificación parcial; su idempotencia depende del formato y operación. Definiría claramente qué campos se pueden modificar y cómo tratar null y campos omitidos."},
+{c:"Arquitectura y testing",l:"Intermedio",q:"¿Qué es idempotencia en una API?",a:"Una operación es idempotente si repetir la misma petición produce el mismo efecto final que ejecutarla una vez. GET, PUT y DELETE tienen semántica idempotente en HTTP; POST no necesariamente. Para operaciones sensibles puedo aceptar una idempotency key y guardar el resultado asociado."},
+{c:"IA aplicada a backend",l:"Básico",q:"¿Qué es un LLM y qué significa que genere texto probabilísticamente?",a:"Un Large Language Model es un modelo entrenado para predecir tokens a partir del contexto. Genera respuestas seleccionando continuaciones probables, no consultando necesariamente una fuente de verdad. Por eso puede producir alucinaciones y hay que validar resultados en sistemas críticos."},
+{c:"IA aplicada a backend",l:"Básico",q:"¿Qué es un token en el contexto de un LLM?",a:"Es una unidad de texto que el modelo procesa y genera; puede ser una palabra, parte de una palabra o símbolo. La ventana de contexto y el coste suelen medirse en tokens, así que importa controlar el tamaño de prompts, historial y documentos."},
+{c:"IA aplicada a backend",l:"Intermedio",q:"¿Qué es RAG y cuándo lo usarías?",a:"Retrieval-Augmented Generation recupera información relevante de una fuente externa y la añade al contexto del modelo antes de generar la respuesta. Lo usaría para responder sobre documentación propia o información que cambia, con citas o referencias. No reentrena el modelo: mejora el contexto disponible."},
+{c:"IA aplicada a backend",l:"Intermedio",q:"¿Qué son embeddings y una búsqueda vectorial?",a:"Un embedding representa texto u otro contenido como un vector numérico que captura relaciones semánticas aprendidas. La búsqueda vectorial recupera elementos cercanos según una métrica como cosine similarity. En una aplicación combinaría búsqueda semántica con filtros y, a menudo, búsqueda léxica."},
+{c:"IA aplicada a backend",l:"Intermedio",q:"¿Cómo diseñarías un endpoint backend que llama a un LLM?",a:"Definiría contrato, autenticación, límites de tamaño y rate limiting. Llamaría al proveedor desde una capa aislada con timeout, cancelación, reintentos limitados y manejo de errores. Registraría latencia, tokens y coste sin exponer datos sensibles, y validaría la salida antes de usarla."},
+{c:"IA aplicada a backend",l:"Avanzado",q:"¿Qué riesgos de seguridad aparecen al integrar IA generativa?",a:"Consideraría prompt injection, fuga de datos, salida insegura, exceso de permisos de herramientas, abuso y costes. Aplicaría mínimo privilegio, separación entre instrucciones y contenido no confiable, validación de salida, autorización en backend, filtros de datos sensibles y auditoría. Nunca confiaría en el modelo como frontera de seguridad."},
+{c:"IA aplicada a backend",l:"Intermedio",q:"¿Qué es function calling o tool calling?",a:"Es la capacidad del modelo de proponer una llamada estructurada a una herramienta definida por la aplicación. El backend valida argumentos, comprueba permisos y ejecuta la acción; el modelo no debe tener acceso directo e ilimitado a sistemas. La autorización siempre permanece en el servidor."},
+{c:"IA aplicada a backend",l:"Avanzado",q:"¿Cómo evaluarías la calidad de un sistema RAG?",a:"Separaría calidad de recuperación y calidad de generación. Mediría si los documentos relevantes aparecen en el top-k, fidelidad a las fuentes, relevancia, cobertura, latencia y coste. Crearía un conjunto de preguntas representativas con respuestas esperadas y revisiones humanas, incluyendo casos sin respuesta."},
+{c:"IA aplicada a backend",l:"Intermedio",q:"¿Cuándo usarías fine-tuning en vez de RAG?",a:"RAG es adecuado para aportar conocimiento actualizado o privado y poder citar fuentes. Fine-tuning modifica el comportamiento o estilo del modelo con ejemplos, pero no es la mejor forma de mantener hechos cambiantes. Primero probaría prompting y RAG; ajustaría el modelo si necesito un comportamiento consistente difícil de obtener de otro modo."},
+{c:"Java",l:"Básico",q:"¿Cuál es la diferencia entre == y equals() en Java?",a:"En referencias, == compara si ambas variables apuntan al mismo objeto; equals compara igualdad lógica según la implementación de la clase. Si sobrescribo equals, debo mantener el contrato con hashCode, especialmente al usar objetos como claves de HashMap o elementos de HashSet."},
+{c:"Java",l:"Intermedio",q:"¿Cómo funciona HashMap a grandes rasgos?",a:"HashMap calcula un hash de la clave para localizar un bucket y usa equals para distinguir claves que colisionan. En Java moderno puede convertir buckets muy poblados en árboles bajo ciertas condiciones. No garantiza orden ni es thread-safe; para concurrencia usaría ConcurrentHashMap cuando encaje."},
+{c:"Java",l:"Intermedio",q:"¿Qué diferencia hay entre checked y unchecked exceptions?",a:"Las checked deben declararse o capturarse y representan condiciones que el compilador obliga a tratar. Las unchecked heredan de RuntimeException y no requieren declaración; suelen representar errores de programación o fallos que la aplicación decide gestionar en runtime. Elegiría según si el llamador puede recuperarse razonablemente."},
+{c:"Java",l:"Intermedio",q:"¿Qué es la inmutabilidad y qué ventajas tiene?",a:"Un objeto inmutable no cambia su estado observable después de construirse. Reduce efectos secundarios, facilita compartir datos entre hilos y hace más sencillo razonar y probar. Usaría campos final, no expondría estado mutable y haría copias defensivas cuando fuese necesario."},
+{c:"Java",l:"Avanzado",q:"¿Qué diferencia hay entre ExecutorService y crear Threads manualmente?",a:"ExecutorService separa la tarea del mecanismo de ejecución y permite reutilizar hilos, limitar concurrencia, gestionar colas y cerrar el pool ordenadamente. Crear un Thread por tarea añade coste y dificulta controlar recursos. Configuraría el pool según el tipo de carga y observaría saturación."}
+];
+const exercises = [
+"Implementa un endpoint REST para crear, consultar, actualizar y eliminar pedidos, con DTOs, validación y códigos HTTP correctos.",
+"Dado un array de enteros, encuentra dos números que sumen un objetivo y devuelve sus índices.",
+"Invierte una cadena y comprueba si es palíndroma, ignorando espacios y mayúsculas.",
+"Encuentra el primer carácter no repetido de una cadena.",
+"Elimina duplicados de una lista conservando el orden.",
+"Cuenta la frecuencia de cada palabra de un texto usando Map.",
+"Ordena una lista de objetos por dos campos y define qué ocurre con valores null.",
+"Implementa un LRU Cache con capacidad limitada.",
+"Fusiona intervalos solapados de una lista de rangos.",
+"Encuentra el elemento que aparece más veces y resuelve empates de forma determinista.",
+"Escribe una query SQL para obtener el segundo salario más alto de una tabla de empleados.",
+"Obtén los clientes que no han realizado ningún pedido usando JOIN o NOT EXISTS.",
+"Calcula el total vendido por cliente y devuelve los cinco clientes con mayor importe.",
+"Detecta duplicados por email y conserva el registro más reciente.",
+"Devuelve la última fila de cada usuario usando ROW_NUMBER() o DISTINCT ON.",
+"Diseña tablas y claves para usuarios, pedidos y líneas de pedido; explica índices y restricciones.",
+"Optimiza una consulta lenta: interpreta un EXPLAIN ANALYZE y propone cambios medibles.",
+"Implementa paginación y ordenación en un endpoint, incluyendo una estrategia keyset.",
+"Implementa un consumidor RabbitMQ con ack manual, reintentos limitados y dead-letter queue.",
+"Diseña un flujo Kafka para eventos de pedido con clave de partición, consumer group e idempotencia.",
+"Implementa un proceso que publica eventos con patrón Outbox y evita duplicados.",
+"Escribe tests unitarios para un servicio usando JUnit y Mockito, incluidos casos límite.",
+"Escribe un test de integración de repositorio con PostgreSQL real mediante Testcontainers.",
+"Refactoriza un servicio monolítico con demasiadas responsabilidades aplicando separación de capas.",
+"Implementa un rate limiter sencillo por usuario o API key.",
+"Procesa una lista grande en lotes sin cargar todo el conjunto en memoria.",
+"Diseña una API que llame a un LLM: timeout, rate limit, validación de salida y control de coste.",
+"Implementa una búsqueda semántica conceptual: chunking, embeddings, top-k y filtros de metadatos."
+];
+const $=id=>document.getElementById(id);
+let order=questions.map((_,i)=>i), index=0, shown=false, seen=new Set(), mastered=new Set();
+let review=new Set(JSON.parse(localStorage.getItem("backend-review")||"[]"));
+function persist(){localStorage.setItem("backend-review",JSON.stringify([...review]));$("review-count").textContent=`(${review.size})`;updateStats();renderReview()}
+function updateStats(){$("total").textContent=questions.length;$("seen").textContent=seen.size;$("mastered").textContent=mastered.size;$("pending").textContent=review.size;$("progress").style.width=(mastered.size/questions.length*100)+"%"}
+function renderQuestion(){const q=questions[order[index]];$("category").textContent=q.c;$("level").textContent=q.l;$("counter").textContent=`Pregunta ${index+1} de ${questions.length}`;$("question").textContent=q.q;$("answer").innerHTML=`<h3>Respuesta de entrevista</h3><p>${q.a}</p>`;$("answer").hidden=!shown;$("prompt-hint").hidden=shown;$("reveal").hidden=shown;$("correct").disabled=!shown;$("study").disabled=!shown;$("next").hidden=!shown;seen.add(order[index]);updateStats()}
+function advance(){index=(index+1)%order.length;shown=false;renderQuestion()}
+$("reveal").onclick=()=>{shown=true;renderQuestion()};
+$("correct").onclick=()=>{mastered.add(order[index]);review.delete(order[index]);persist();advance()};
+$("study").onclick=()=>{review.add(order[index]);mastered.delete(order[index]);persist();advance()};
+$("next").onclick=advance;
+$("shuffle").onclick=()=>{const current=order[index];order.sort(()=>Math.random()-.5);index=order.indexOf(current);shown=false;renderQuestion()};
+$("reset-session").onclick=()=>{seen.clear();mastered.clear();index=0;shown=false;order=questions.map((_,i)=>i);renderQuestion();updateStats()};
+function renderReview(){const root=$("review-list");root.innerHTML="";if(!review.size){root.innerHTML='<div class="empty">Todavía no tienes preguntas pendientes. Marca “Seguir estudiando” durante la práctica.</div>';return}
+[...review].forEach(i=>{const q=questions[i],el=document.createElement("div");el.className="item";const top=document.createElement("div");top.className="item-top";const title=document.createElement("strong");title.textContent=q.q;const remove=document.createElement("button");remove.className="secondary";remove.textContent="Quitar";remove.onclick=()=>{review.delete(i);persist()};top.append(title,remove);const p=document.createElement("p");p.textContent=q.c+" · "+q.l;const practise=document.createElement("button");practise.className="primary";practise.textContent="Practicar ahora";practise.onclick=()=>{index=order.indexOf(i);if(index<0){order.push(i);index=order.length-1}shown=false;switchTab("practice");renderQuestion()};el.append(top,p,practise);root.append(el)})}
+function switchTab(name){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===name));if(name==="review")renderReview()}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+const exroot=$("exercise-list");exercises.forEach(t=>{const d=document.createElement("div");d.className="exercise";const p=document.createElement("p");p.textContent=t;d.append(p);exroot.append(d)});
+renderQuestion();persist();
+</script>
+</body>
+</html>
